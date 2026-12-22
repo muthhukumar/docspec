@@ -70,6 +70,12 @@ a:hover {
   border: 0;
 }
 
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Header */
 .site-header {
   border-bottom: 1px solid var(--border);
@@ -179,6 +185,37 @@ a:hover {
   color: var(--text-tertiary);
 }
 
+.notes-heading {
+  margin-bottom: 10px;
+}
+
+.selector-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.preset-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-tertiary);
+}
+
+.preset-search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 12.5px;
+  width: 140px;
+  color: var(--text);
+}
+
 /* Category filter */
 .filter-tabs {
   display: inline-flex;
@@ -286,7 +323,7 @@ a:hover {
   line-height: 1.4;
 }
 
-/* Main workspace two-column grid */
+/* Workspace grid */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
@@ -307,7 +344,7 @@ a:hover {
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg);
-  padding: 40px 24px;
+  padding: 48px 24px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -356,22 +393,20 @@ a:hover {
   flex-direction: row;
   justify-content: space-between;
   text-align: left;
-  margin-top: 16px;
-}
-
-.dropzone.compact .dropzone-icon {
-  display: none;
+  gap: 12px;
 }
 
 /* Preview stages */
+.preview-stack,
 .preview-area {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.preview-area[hidden] {
-  display: none;
+.preview-area.processing {
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
 }
 
 .preview-stage {
@@ -517,7 +552,7 @@ a:hover {
   object-fit: contain;
 }
 
-/* Right side panel: Spec check, downloads, controls */
+/* Side panel */
 .side-stack {
   display: flex;
   flex-direction: column;
@@ -597,7 +632,7 @@ a:hover {
   background: var(--warn);
 }
 
-/* Action buttons */
+/* Buttons */
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -646,7 +681,18 @@ a:hover {
   background: var(--surface-muted);
 }
 
-/* Technical note */
+.btn-xs {
+  padding: 5px 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.reset-btn {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+
 .tech-note {
   font-size: 12px;
   line-height: 1.45;
@@ -654,10 +700,6 @@ a:hover {
   background: var(--surface-muted);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
-}
-
-.tech-note[hidden] {
-  display: none;
 }
 
 /* Controls accordion */
@@ -751,7 +793,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 4px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 
@@ -771,7 +813,6 @@ a:hover {
   cursor: pointer;
 }
 
-/* Spec notes list */
 .notes-list {
   margin: 0;
   padding-left: 16px;
@@ -782,7 +823,6 @@ a:hover {
   gap: 5px;
 }
 
-/* Toast error banner */
 .error-banner {
   margin-top: 12px;
   padding: 10px 12px;
@@ -790,10 +830,6 @@ a:hover {
   background: var(--warn-soft);
   color: var(--warn);
   font-size: 13px;
-}
-
-.error-banner[hidden] {
-  display: none;
 }
 
 /* Footer */
@@ -819,7 +855,6 @@ a:hover {
   color: var(--text-secondary);
 }
 
-/* Responsive */
 @media (max-width: 860px) {
   .workspace {
     grid-template-columns: 1fr;

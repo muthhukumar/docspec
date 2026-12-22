@@ -1,6 +1,6 @@
 # DocSpec
 
-A fast, privacy-first web tool that formats signatures and exam documents to exact government and banking portal specifications — **100% client-side** in your browser with zero uploads and zero build step.
+A privacy-first **React + TypeScript + Vite** web application that formats signatures and exam documents to exact government and banking portal specifications — **100% client-side** in your browser with zero uploads.
 
 ## Built-in Presets
 
@@ -10,20 +10,32 @@ A fast, privacy-first web tool that formats signatures and exam documents to exa
 | **TNPSC / State Govt Signature** | `400 × 200 px` (width 300–450) | `10 – 20 KB` | `200 DPI` | `Signature.jpg` |
 | **Custom Specification** | Any | Any | Any | Custom |
 
-## Features
+## Project Structure
 
-- **Edge-safe auto-crop** — detects ink bounds while ignoring thin border scan lines.
-- **Paper cleanup & crisp ink** — normalizes paper background to pure `#FFFFFF` with smooth anti-aliased strokes (or preserves original blue/black ink color).
-- **Exact DPI metadata** — patches the JPEG JFIF `APP0` header binary directly (e.g., `200 DPI`).
-- **Smart KB targeting** — picks the highest JPEG quality within `[minKB, maxKB]`, and cleanly inserts a standard ISO/IEC 10918-1 `COM` (`0xFFFE`) segment when tiny dimensions naturally compress below `minKB`.
-- **One-click JPG & ZIP downloads** — includes a tiny zero-dependency pure-JS ZIP writer.
-- **Clipboard paste & drag-and-drop** — paste screenshots directly with `Ctrl+V` / `Cmd+V`.
+```text
+src/
+├── types/spec.ts                  # Typed Preset, ProcessingOptions & ProcessResult contracts
+├── config/presets.ts              # Single source of truth for adding new exam/doc presets
+├── lib/
+│   ├── imageProcessor.ts          # Auto-crop, cleanup, multi-step resize, JFIF DPI & COM padding
+│   └── zip.ts                     # Pure-TS zero-dependency ZIP writer & download helpers
+├── hooks/
+│   └── useDocumentProcessor.ts    # File state, debounced processing, clipboard paste & URL cleanup
+├── components/
+│   ├── Header.tsx
+│   ├── PresetSelector.tsx         # Category tabs + auto-enabled search for larger preset lists
+│   ├── UploadDropzone.tsx
+│   ├── PreviewStage.tsx           # 1:1 / 2× / Fit zoom + before/after strip
+│   ├── CompliancePanel.tsx        # Live spec checklist + JPG/ZIP downloads
+│   └── SettingsAccordion.tsx      # Override controls + reset to preset defaults
+└── styles/index.css               # Design tokens & responsive light theme
+```
 
 ## Adding More Presets
 
-All presets live in [`presets.js`](./presets.js). To add a new exam or document type (such as a Left Thumb Impression, Handwritten Declaration, or Passport Photo), append one object to `PRESETS`:
+Append a typed `DocumentPreset` entry to [`src/config/presets.ts`](./src/config/presets.ts). Category filter tabs, cards, validation checks, and default controls update automatically (and preset search appears automatically once 6+ presets exist).
 
-```js
+```ts
 {
   id: 'ibps-thumb',
   name: 'IBPS Left Thumb Impression',
@@ -45,28 +57,21 @@ All presets live in [`presets.js`](./presets.js). To add a new exam or document 
   inkThreshold: 190,
   edgeIgnorePct: 1.5,
   gamma: 1.2,
-  verified: false,
-  notes: [
-    'Dimensions: 240 × 240 pixels at 200 DPI.',
-    'File size: 20 KB – 50 KB.'
-  ]
+  tags: ['ibps', 'thumb', '240x240'],
+  notes: ['Dimensions: 240 × 240 pixels at 200 DPI.', 'File size: 20 KB – 50 KB.'],
 }
 ```
 
-The category tabs, preset cards, validation checklist, and default processing settings update automatically.
-
-## Running Locally
-
-Because ES modules are used, serve the folder with any static server:
+## Development
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm run dev      # local dev server with HMR
+npm run build    # TypeScript check + production bundle in dist/
+npm run lint     # run oxlint
 ```
 
-Then open `http://localhost:8080`.
+## Deployment
 
-## Hosting on GitHub Pages
-
-1. Go to **Settings → Pages** in this repository.
-2. Under **Build and deployment**, select **Deploy from a branch** → `main` → `/ (root)`.
-3. Save — your site will be live in about a minute.
+A GitHub Actions workflow (`.github/workflows/deploy.yml`) is included to automatically build and deploy `dist/` to **GitHub Pages** on every push to `main`.
+To enable it once: go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
